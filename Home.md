@@ -51,9 +51,17 @@ b. Gather data from online URLs related to autonomous cars ( In our case we took
 
      `f.close()`
 
-#### Output
+### Output
 
-![image](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/Readme.md)
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/Text%20file.png)
+
+
+***
+
+
+### **Dataset Creation**:
+
+In order to convert the group of text files that we extract from various articles into a single .csv file, we use the R studio. Converting the text files as one single database (.csv) would help us perform Exploratory data analysis (EDA) on the data. The snippet of the code is as follows:
 
 
 
