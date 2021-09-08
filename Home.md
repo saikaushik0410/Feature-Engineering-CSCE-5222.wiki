@@ -53,6 +53,8 @@ b. Gather data from online URLs related to autonomous cars ( In our case we took
 
 #### Output
 
+![image](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/Readme.md)
+
 
 
 
