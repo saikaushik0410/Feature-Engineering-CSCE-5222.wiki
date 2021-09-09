@@ -221,19 +221,258 @@ We will downcase the texts because we want, for example, Self Driving and self-d
      for punct_sign in punctuation_signs:
 
          df['Content_Parsed_3'] = df['Content_Parsed_3'].str.replace(punct_sign, '')
+
+**1.4 Possessive pronouns**
+
+     df['Content_Parsed_4'] = df['Content_Parsed_3'].str.replace("'s", "")
+
+**1.5 Stemming and Lemmatization**
+   
+
+     nltk.download('punkt')
      
+     print("------------------------------------------------------------")
+    
+     nltk.download('wordnet')
 
-2. Label Coding
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/Feat%201.png)
 
-3. Train-Test Split
+     wordnet_lemmatizer = WordNetLemmatizer()
 
-4. Text Representation
+     nrows = len(df)
+
+     lemmatized_text_list = []
+
+     for row in range(0, nrows):
+    
+        **Create an empty list containing lemmatized words**
+          lemmatized_list = []
+    
+        **Save the text and its words into an object**
+          text = df.loc[row]['Content_Parsed_4']
+          text_words = text.split(" ")
+  
+        **Iterate through every word to lemmatize**
+          for word in text_words:
+          lemmatized_list.append(wordnet_lemmatizer.lemmatize(word, pos="v"))
+        
+        **Join the list**
+          lemmatized_text = " ".join(lemmatized_list)
+    
+        **Append to the list containing the texts**
+          lemmatized_text_list.append(lemmatized_text)
 
 
+**1.5 Stop Words**
 
-
-
+    stop_words = list(stopwords.words('english'))
  
+    stop_words[0:10]
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/feat2%20.png)
+    
+
+**2. Label Coding**
+
+Here we will create a dictionary with label codification:
+
+    category_codes = {
+    'Tesla': 0,
+    'Waymo': 1,
+     }
+
+    ** Category mapping**
+    df['Category_Code'] = df['Category']
+    df = df.replace({'Category_Code':category_codes})
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/feat%203.png)
 
 
-             
+**3. Train-Test Split**
+
+We will set apart a test set to prove the quality of our models. We'll do Cross-Validation in the train set in order to tune the hyperparameters and then test performance on the unseen data of the test set.
+
+    X_train, X_test, y_train, y_test = train_test_split(df['Content_Parsed'], 
+                                                    df['Category_Code'], 
+                                                    test_size=0.25, 
+                                                    random_state=8)
+
+Since we don't have many observations (only 2.225), we'll choose a test set size of 15% of the full dataset.
+    
+
+**4. Text Representation**
+
+For this portion, we use the TF-IDF Vectors as features
+
+We have to define the different parameters:
+
+     **Parameter election**
+
+     ngram_range = (1,2)
+     
+     min_df = 10
+     
+     max_df = 1.
+    
+     max_features = 300
+
+We chose these values as first approximation.
+
+    tfidf = TfidfVectorizer(encoding='utf-8',
+                        ngram_range=ngram_range,
+                        stop_words=None,
+                        lowercase=False,
+                        max_df=max_df,
+                        min_df=min_df,
+                        max_features=max_features,
+                        norm='l2',
+                        sublinear_tf=True)
+                        
+    features_train = tfidf.fit_transform(X_train).toarray()
+
+    labels_train = y_train
+
+    print(features_train.shape)
+
+    features_test = tfidf.transform(X_test).toarray()
+
+    labels_test = y_test
+
+    print(features_test.shape)
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/feat%204.png) 
+
+***
+
+### Model Training
+
+We used the Random Forest Classifier as the Machine learning model to train our dataset. We need modules such as NumPy, sklearn, matplotlib, seaborn, and pandas
+
+To install sklearn
+
+    pip install -U scikit-learn
+
+After loading the data using pandas, we perform Cross-Validation for Hyperparameter Tuning.
+
+There are many parameters that are present in the Random Forest Classifier that we can tune. We need to tune six important parameters which are:
+
+ 1. n_estimators: number of trees in the forest
+
+ 2. max_features: maximum number of features for splitting a node 
+
+ 3. max_depth = max number of levels in each decision tree
+
+ 4. min_samples_split = min number of data points placed in a node before the node is split
+
+ 5. min_samples_leaf = min number of data points allowed in a leaf node
+
+ 6. bootstrap = method for sampling data points (with or without replacement)
+
+**Random Search Cross-Validation**
+  
+    **n_estimators
+    n_estimators = [int(x) for x in np.linspace(start = 200, stop = 1000, num = 5)]
+
+    **max_features
+    max_features = ['auto', 'sqrt']
+
+    **max_depth
+    max_depth = [int(x) for x in np.linspace(20, 100, num = 5)]
+    max_depth.append(None)
+
+    **min_samples_split
+    min_samples_split = [2, 5, 10]
+
+    **min_samples_leaf
+    min_samples_leaf = [1, 2, 4]
+
+    **bootstrap
+    bootstrap = [True, False]
+
+    **Create the random grid
+    random_grid = {'n_estimators': n_estimators,
+               'max_features': max_features,
+               'max_depth': max_depth,
+               'min_samples_split': min_samples_split,
+               'min_samples_leaf': min_samples_leaf,
+               'bootstrap': bootstrap}
+
+    pprint(random_grid)
+    
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%201.png)
+
+Now we will perform Random Search:
+
+     **First create the base model to tune
+     rfc = RandomForestClassifier(random_state=8)
+
+    **Definition of the random search
+    random_search = RandomizedSearchCV(estimator=rfc,
+                                   param_distributions=random_grid,
+                                   n_iter=50,
+                                   scoring='accuracy',
+                                   cv=3, 
+                                   verbose=1, 
+                                   random_state=8)
+
+     **Fit the random search model
+    random_search.fit(features_train, labels_train)
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%202.png)
+
+After the best hyperparameters resulting from the Random Search, we got a final mean accuracy of the model as
+ 
+    **63.33% **            
+
+**Grid Search Cross-Validation**
+
+After doing the same thing as a random search, we can change the hyperparameters and the mean accuracy of the model increased to 
+
+    **66.66%**
+
+**Training Accuracy** 
+
+As we took a very small dataset, we got the wrong accuracies. 
+  
+    ![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%203.png)
+
+**Testing Accuracy**
+
+   ![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%204.png)
+
+**Classification Report**
+ 
+   ![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%205.png)
+
+**Confusion Matrix**
+
+   aux_df = df[['Category', 'Category_Code']].drop_duplicates().sort_values('Category_Code')
+
+   conf_matrix = confusion_matrix(labels_test, rfc_pred)
+
+   plt.figure(figsize=(12.8,6))
+
+   sns.heatmap(conf_matrix, 
+            annot=True,
+            xticklabels=aux_df['Category'].values, 
+            yticklabels=aux_df['Category'].values,
+            cmap="Blues")
+
+   plt.ylabel('Predicted')
+
+   plt.xlabel('Actual')
+
+   plt.title('Confusion matrix')
+
+   plt.show()
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%206.png)
+
+### Final Model Testing 
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/mod%207.png)
+
+***
+
+Looking forward to further increase the accuracy by adding more articles and making it more complex.
+   
