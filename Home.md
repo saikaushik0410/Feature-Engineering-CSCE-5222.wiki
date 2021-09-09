@@ -37,32 +37,32 @@ Web scraping or web data extraction is a process used to collect large data from
 
 #### Importing necessary libraries
 
-    `import urllib.request`
+    import urllib.request
 
-    `from bs4 import BeautifulSoup`
+    from bs4 import BeautifulSoup
 
 #### Retrieve the URL
 
-    `urllib.request.urlretrieve("https://www.google.com/searchq?=tesla+autonomous+cars+google+news&rlz=1C1UEAD_enIN967IN967&sxsrf=AOaemvJ_jKVmLw2Zkw5RuNXhg5-TcGSw-g:1631125618479&source=lnms&tbm=nws")`
+    urllib.request.urlretrieve("https://www.google.com/searchq?=tesla+autonomous+cars+google+news&rlz=1C1UEAD_enIN967IN967&sxsrf=AOaemvJ_jKVmLw2Zkw5RuNXhg5-TcGSw-g:1631125618479&source=lnms&tbm=nws")
 
 #### Create a text file
     
-    `file = open("001.txt","r")`
-    `contents = file.read()`
+    file = open("001.txt","r")
+    contents = file.read()
 
 #### Extracting the data from the webpage using the Html parser
 
-    `soup = BeautifulSoup(contents, 'html.parser')` 
+    soup = BeautifulSoup(contents, 'html.parser') 
 
 #### Traverse the paragraphs from soup
 
-    `for data in soup.find_all("p"):`
+    for data in soup.find_all("p"):
 
-          `sum = data.get_text()`
+          sum = data.get_text()
 
-          `f.writelines(sum)`
+          f.writelines(sum)
 
-     `f.close()`
+     f.close()
 
 ### Output
 
@@ -115,7 +115,46 @@ After cleaning the environment, we begin to read every folder and create the fin
 ***
 ### **Exploratory Data Analysis**
 
-Exploratory Data Analysis ( EDA ) is a data analysis approach that helps to maximize the insight into a data set, uncover underlying structure, extract important variables, detect outliers and determine the optimal factor settings. EDA 
+Exploratory Data Analysis ( EDA ) is a data analysis approach that helps to maximize the insight into a data set, uncover underlying structure, extract important variables, detect outliers and determine the optimal factor settings. EDA helps in developing key aspects in our dataset. 
+
+In our case, we took a dataset of 40 articles relating to Tesla and Waymo (20 Each). All these text articles are combined into a single data frame named: **News_dataset3.csv**
+
+This data frame consists of all the data regarding Tesla and Waymo's News articles. 
+
+We used the pandas, matplotlib, altair, and pickle libraries that are available in python in order to analyse the data. 
+
+We can install these packages using the **pip** keyword and import them later on using the **import** keyword.
+
+`pip install pandas`
+
+`pip install matplotlib`
+
+`!conda install -c conda-forge altair`
+
+#### Importing Libraries:
+
+    import pandas as pd
+
+    import matplotlib.pyplot as plt
+
+    import seaborn as sns
+
+    import pickle
+
+    import altair as alt
+
+#### loading the dataset
+ 
+    df = pd.read_csv('~/path_to_/News_dataset3.csv')
+
+#### Checking news length by category
+
+    df['News_length'] = df['Content'].str.len()
+ 
+    plt.figure(figsize = (12.8,6)
+ 
+    sns.distplot(df['News_Length']).set_title('News length distribution')
+
 
 
 
