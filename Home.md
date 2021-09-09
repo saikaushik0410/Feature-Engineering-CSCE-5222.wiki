@@ -155,9 +155,79 @@ We can install these packages using the **pip** keyword and import them later on
  
     sns.distplot(df['News_Length']).set_title('News length distribution')
 
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/EDA%201.png)
+
+As we can see from the above distribution plot, the majority of the articles are around the range of 1500 to 4000 words. 
+
+#### Box plot 
+
+Box plot helps us analyze individually the categories that we have in the data. In our case, we have Tesla and Waymo. The box plot shows about the length of the article on an average for both Tesla and Waymo 
+
+    plt.figure(figsize = (12.8,6)
+    
+    sns.boxplot(data = df, x = ' Category', y = 'News_length', width = .5)
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/EDA%202%20.png)
+
+The above figure shows the distribution of both categories of articles and their respective News Lengths.
+
+After analysing the data and the box plot is plotted for articles with news_length < quantile_95
+
+    plt.figure(figsize = (12.8,6)
+    
+    sns.boxplot(data = df_95, x = ' Category', y = 'News_length', width = .5)
+
+![](https://github.com/saikaushik0410/Feature-Engineering-CSCE-5222/blob/main/wiki_images/EDA%203.png)
+
+Later we save the dataset and proceed to the Feature Engineering section. The dataset is stored in the form of a pickle 
+
+       with open('News_dataset.pickle', 'wb') as output:
+       
+           pickle.dump(df,output)
+
+***
+
+### Feature Engineering 
+
+In this section, we need to create features from the raw text so that we can train the machine learning models. There are four main steps:
+
+#### **1. Text Cleaning and preparation**
+
+**1.1 Special character cleaning**
+
+The following characters are cleaned and removed:\r, \n,  \, "
+
+For **\r** and **\n**:
+
+     df['Content_Parsed_1'] = df['Content'].str.replace("\r", " ")
+   
+     df['Content_Parsed_1'] = df['Content_Parsed_1'].str.replace("\n", " ")
+  
+     df['Content_Parsed_1'] = df['Content_Parsed_1'].str.replace("    ", " ")
 
 
+**1.2 Uppercase/Downcase**
 
+We will downcase the texts because we want, for example, Self Driving and self-driving are the same words.
+
+     df['Content_Parsed_2'] = df['Content_Parsed_1'].str.lower()
+
+**1.3 Punctuations**
+
+     punctuation_signs = list("?:!.,;")
+
+     df['Content_Parsed_3'] = df['Content_Parsed_2']
+
+     for punct_sign in punctuation_signs:
+
+         df['Content_Parsed_3'] = df['Content_Parsed_3'].str.replace(punct_sign, '')
+     
+
+2. Label Coding
+
+3. Train-Test Split
+
+4. Text Representation
 
 
 
